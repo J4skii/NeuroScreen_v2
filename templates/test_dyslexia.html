@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Dyslexia Screening</h1>
+<form method="post" class="space-y-6 max-w-2xl">
+  {% for i,q in [
+    (1,"Choose the correct spelling:"),
+    (2,"Match the meaning of 'Confident':"),
+    (3,"Choose the correct word:"),
+    (4,"Synonym of 'Happy':"),
+    (5,"Meaning of 'Reluctant':")
+  ] %}
+    <div class="p-4 rounded border border-gray-200 dark:border-gray-800">
+      <p class="mb-2">{{ i }}. {{ q }}</p>
+      {% if i==1 %}
+        <label class="block"><input type="radio" name="q1" value="a"> Acomodate</label>
+        <label class="block"><input type="radio" name="q1" value="b"> Accommodate</label>
+        <label class="block"><input type="radio" name="q1" value="c"> Acomadate</label>
+      {% elif i==2 %}
+        <label class="block"><input type="radio" name="q2" value="a"> Timid</label>
+        <label class="block"><input type="radio" name="q2" value="b"> Sure of oneself</label>
+        <label class="block"><input type="radio" name="q2" value="c"> Sad</label>
+      {% elif i==3 %}
+        <label class="block"><input type="radio" name="q3" value="a"> Definitely</label>
+        <label class="block"><input type="radio" name="q3" value="b"> Definately</label>
+        <label class="block"><input type="radio" name="q3" value="c"> Definetly</label>
+      {% elif i==4 %}
+        <label class="block"><input type="radio" name="q4" value="a"> Joyful</label>
+        <label class="block"><input type="radio" name="q4" value="b"> Boring</label>
+        <label class="block"><input type="radio" name="q4" value="c"> Sad</label>
+      {% else %}
+        <label class="block"><input type="radio" name="q5" value="a"> Excited</label>
+        <label class="block"><input type="radio" name="q5" value="b"> Unwilling</label>
+        <label class="block"><input type="radio" name="q5" value="c"> Brave</label>
+      {% endif %}
+    </div>
+  {% endfor %}
+  <button class="px-4 py-2 rounded bg-blue-600 text-white">Submit</button>
+</form>
+{% endblock %}

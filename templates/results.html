@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">{{ result.test_type }} Result</h1>
+<div class="grid md:grid-cols-2 gap-8 items-center">
+  <div>
+    <canvas id="donut" width="300" height="300"></canvas>
+  </div>
+  <div class="space-y-2">
+    <p><strong>Score:</strong> {{ result.score }} / {{ result.total }}</p>
+    <p><strong>Status:</strong>
+      {% if result.flag %}
+        <span class="text-red-600">Needs attention</span>
+      {% else %}
+        <span class="text-emerald-600">Within typical range</span>
+      {% endif %}
+    </p>
+    <p class="text-gray-700 dark:text-gray-300">{{ result.message }}</p>
+    <a href="{{ url_for('dashboard') }}" class="inline-block mt-3 px-4 py-2 rounded bg-blue-600 text-white">View my dashboard</a>
+  </div>
+</div>
+
+<script>
+  const ctx = document.getElementById('donut');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Correct','Incorrect'],
+      datasets: [{
+        data: [{{ result.score }}, {{ result.total - result.score }}]
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+</script>
+{% endblock %}

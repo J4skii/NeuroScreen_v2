@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Working Memory Screening</h1>
+<p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Remember the following words for 10 seconds, then select them.</p>
+<div id="show-words" class="p-4 border border-gray-200 dark:border-gray-800 rounded mb-4">
+  <div class="font-mono">Apple, Book, Tiger, Spoon</div>
+</div>
+<form method="post" id="memoryForm" class="space-y-4 max-w-xl">
+  <div class="grid grid-cols-2 gap-2">
+    {% for w in ["Apple","Book","Tiger","Spoon","Car","Banana","Chair","Phone"] %}
+      <label class="block p-2 rounded border border-gray-200 dark:border-gray-800">
+        <input type="checkbox" name="recall" value="{{ w }}"> {{ w }}
+      </label>
+    {% endfor %}
+  </div>
+  <button class="px-4 py-2 rounded bg-purple-600 text-white">Submit</button>
+</form>
+
+<script>
+  // Simple timed hide after 5 seconds
+  setTimeout(()=>{ document.getElementById('show-words').style.display='none'; }, 5000);
+</script>
+{% endblock %}

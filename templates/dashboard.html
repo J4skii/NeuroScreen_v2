@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">My Dashboard</h1>
+
+<div class="grid lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 p-4 rounded border border-gray-200 dark:border-gray-800">
+    <h2 class="font-semibold mb-2">Progress Over Time</h2>
+    <canvas id="lineChart" height="120"></canvas>
+  </div>
+  <div class="p-4 rounded border border-gray-200 dark:border-gray-800">
+    <h2 class="font-semibold mb-2">Flags by Type</h2>
+    <canvas id="donutChart" height="120"></canvas>
+  </div>
+</div>
+
+<div class="mt-6 overflow-x-auto">
+  <table class="min-w-full text-sm border border-gray-200 dark:border-gray-800 rounded">
+    <thead class="bg-gray-100 dark:bg-gray-800">
+      <tr>
+        <th class="p-2 text-left">Date</th>
+        <th class="p-2 text-left">Test</th>
+        <th class="p-2 text-left">Score</th>
+        <th class="p-2 text-left">Flag</th>
+        <th class="p-2 text-left">Message</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      <tr class="border-t border-gray-200 dark:border-gray-800">
+        <td class="p-2">{{ r.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td class="p-2">{{ r.test_type }}</td>
+        <td class="p-2">{{ r.score }}/{{ r.total }}</td>
+        <td class="p-2">{% if r.flag %}⚠️{% else %}✅{% endif %}</td>
+        <td class="p-2">{{ r.message }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  const labels = {{ labels|tojson }};
+  const scores = {{ scores|tojson }};
+  const totals = {{ totals|tojson }};
+  const types = {{ types|tojson }};
+  const flagCounts = {{ flag_counts|tojson }};
+
+  // Line chart
+  new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Score',
+        data: scores
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { suggestedMin: 0, suggestedMax: Math.max(5, ...totals) } }
+    }
+  });
+
+  // Donut of flags
+  const fLabels = Object.keys(flagCounts);
+  const fData = Object.values(flagCounts);
+  new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: { labels: fLabels, datasets: [{ data: fData.length ? fData : [0] }] },
+    options: { plugins: { legend: { position: 'bottom' } } }
+  });
+</script>
+{% endblock %}

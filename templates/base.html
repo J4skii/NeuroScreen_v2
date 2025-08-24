@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title or "LD Detector" }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .floating-nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);}
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 transition-colors">
+  <header class="border-b border-gray-200 dark:border-gray-800">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="{{ url_for('index') }}" class="text-xl font-bold">🎓 LD Detector</a>
+      <nav class="space-x-4">
+        {% if user %}
+          <a class="hover:underline" href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a class="hover:underline" href="{{ url_for('test_dyslexia') }}">Dyslexia</a>
+          <a class="hover:underline" href="{{ url_for('test_dyscalculia') }}">Dyscalculia</a>
+          <a class="hover:underline" href="{{ url_for('test_memory') }}">Memory</a>
+          {% if user.role == 'advisor' %}
+            <a class="hover:underline" href="{{ url_for('admin_dashboard') }}">Admin</a>
+          {% endif %}
+          <a class="hover:underline" href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a class="hover:underline" href="{{ url_for('login') }}">Login</a>
+          <a class="hover:underline" href="{{ url_for('signup') }}">Sign up</a>
+        {% endif %}
+        <button id="themeBtn" class="ml-2 px-3 py-1 rounded border border-gray-300 dark:border-gray-700 text-sm">🌓</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div class="floating-nav bg-white/70 dark:bg-black/40 backdrop-blur rounded-full shadow-lg px-4 py-2 flex gap-4">
+    <a href="javascript:history.back()" class="text-sm hover:underline">← Back</a>
+    <a href="{{ url_for('index') }}" class="text-sm hover:underline">🏠 Home</a>
+    {% if user %}<a href="{{ url_for('dashboard') }}" class="text-sm hover:underline">📊 Dashboard</a>{% endif %}
+  </div>
+
+  <script>
+    const btn = document.getElementById('themeBtn');
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    function applyTheme(t){ 
+      document.documentElement.classList.toggle('dark', t==='dark');
+      localStorage.setItem('theme', t);
+    }
+    const saved = localStorage.getItem('theme') || (mq.matches ? 'dark' : 'light');
+    applyTheme(saved);
+    btn?.addEventListener('click', ()=>{
+      const cur = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      applyTheme(cur==='dark' ? 'light' : 'dark');
+    });
+  </script>
+</body>
+</html>

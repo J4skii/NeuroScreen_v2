@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Advisor Dashboard</h1>
+<form method="get" class="grid md:grid-cols-5 gap-3 p-4 border border-gray-200 dark:border-gray-800 rounded mb-4">
+  <input class="px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800" name="email" value="{{ filters.email }}" placeholder="Email contains">
+  <select class="px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800" name="test_type">
+    <option value="">All tests</option>
+    {% for t in ["Dyslexia","Dyscalculia","Working Memory"] %}
+      <option value="{{ t }}" {% if filters.test_type==t %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+  <input class="px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800" type="date" name="date_from" value="{{ filters.date_from }}">
+  <input class="px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800" type="date" name="date_to" value="{{ filters.date_to }}">
+  <button class="px-4 py-2 rounded bg-blue-600 text-white">Filter</button>
+  <a class="px-4 py-2 rounded border border-blue-600 text-blue-600 inline-flex items-center justify-center" href="{{ url_for('export_csv', **filters) }}">Export CSV</a>
+</form>
+
+<div class="overflow-x-auto">
+  <table class="min-w-full text-sm border border-gray-200 dark:border-gray-800 rounded">
+    <thead class="bg-gray-100 dark:bg-gray-800">
+      <tr>
+        <th class="p-2 text-left">Student</th>
+        <th class="p-2 text-left">Email</th>
+        <th class="p-2 text-left">Test</th>
+        <th class="p-2 text-left">Score</th>
+        <th class="p-2 text-left">Flag</th>
+        <th class="p-2 text-left">Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      <tr class="border-t border-gray-200 dark:border-gray-800">
+        <td class="p-2">{{ r.user.name }}</td>
+        <td class="p-2">{{ r.user.email }}</td>
+        <td class="p-2">{{ r.test_type }}</td>
+        <td class="p-2">{{ r.score }}/{{ r.total }}</td>
+        <td class="p-2">{% if r.flag %}⚠️{% else %}✅{% endif %}</td>
+        <td class="p-2">{{ r.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
